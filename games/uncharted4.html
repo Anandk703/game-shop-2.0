@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Game Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    background: #07121a;
+    margin: 0;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.header-bar {
+    width: 100%;
+    background: #0e2236;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.home-btn {
+    color: white;
+    background: #1a73e8;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 8px 15px;
+    border-radius: 6px;
+}
+
+.home-btn:hover {
+    background: #005fd4;
+}
+
+.title {
+    margin: 0;
+    text-align: center;
+    flex: 1;
+}
+.empty { width: 80px; }
+
+.container {
+    width: 95%;
+    max-width: 1250px;
+    margin: 40px auto;
+    display: flex;
+    gap: 25px;
+}
+
+/* LEFT SIDE */
+.left {
+    flex: 2;
+    background: #0f2230;
+    padding: 20px;
+    border-radius: 14px;
+    animation: fadeIn .8s ease-in-out;
+}
+
+.left video {
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.left h1 {
+    font-size: 32px;
+    margin: 5px 0 10px;
+}
+
+.price {
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    padding: 10px 18px;
+    display: inline-block;
+    border-radius: 10px;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.desc {
+    line-height: 1.6;
+    margin-top: 15px;
+    font-size: 17px;
+}
+
+/* RIGHT SIDE */
+.right {
+    flex: 1;
+    background: #0f2230;
+    padding: 20px;
+    border-radius: 14px;
+    text-align: center;
+    animation: slideRight .8s ease;
+}
+
+.right img {
+    width: 100%;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+.buy-btn {
+    background: #1a73e8;
+    width: 100%;
+    display: block;
+    padding: 15px;
+    border-radius: 10px;
+    color: white;
+    font-size: 20px;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.buy-btn:hover {
+    background: #005fd4;
+    transform: scale(1.05);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 900px) {
+    .container { flex-direction: column; }
+}
+.video-box iframe {
+    width: 100%;
+    height: 360px;
+    border-radius: 12px;
+    border: none;
+}
+
+/* Large screens */
+@media (min-width: 1200px) {
+    .video-box iframe {
+        height: 420px;
+    }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .video-box iframe {
+        height: 280px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .video-box iframe {
+        height: 220px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header-bar">
+    <a href="../index.html" class="home-btn">Home</a>
+    <h2 class="title">Game Store</h2>
+    <div class="empty"></div>
+</header>
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+    <div class="left">
+
+       <div class="video-box">
+       <iframe 
+  src="https://www.youtube.com/embed/hh5HV4iic1Y?controls=0&rel=0&modestbranding=1&showinfo=0&autoplay=1&mute=1&loop=1&playlist=hh5HV4iic1Y"
+        allow="autoplay"
+        title="YouTube video player"
+        allowfullscreen>
+    </iframe>
+</div>
+<br>
+
+        <h1>Uncharted 4: A Thief’s End</h1>
+
+        <div class="price">₹1099</div>
+
+        <div class="desc">
+            Uncharted 4: A Thief’s End follows Nathan Drake on his final adventure as he is pulled back into the world of treasure hunting by his long-lost brother, Sam. The game features cinematic storytelling, breathtaking environments, intense combat, and thrilling set-pieces. With deep emotional moments and spectacular action, it delivers a powerful and unforgettable finale to Nathan Drake’s journey.
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+        
+        <img src="image and mov/un.jpg" alt="Game Cover">
+
+        <div>
+            <a id="buyBtn" href="oder.html?game=Uncharted 4: A Thief’s End&price=1099">
+                <button class="buy-btn">Buy Now</button>
+            </a>
+
+            <button id="owned" class="buy-btn" style="
+                background:#444;
+                display:none;
+                cursor:not-allowed;
+            ">Already Purchased ✔</button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<script>
+// ------------------- Firebase Init -------------------
+firebase.initializeApp({
+  apiKey: "AIzaSyAVfjSI0ijBDRu_lh353bfbvyr6T78L7w0",
+  authDomain: "game-shop-66086.firebaseapp.com",
+  projectId: "game-shop-66086",
+  storageBucket: "game-shop-66086.firebasestorage.app",
+  messagingSenderId: "478054039120",
+  appId: "1:478054039120:web:766f307b3e75812d0c9b55"
+});
+
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// GAME NAME
+const selectedGame = document.querySelector("h1").innerText.trim();
+
+// CHECK PURCHASED
+auth.onAuthStateChanged(async (user) => {
+    if (!user) return;
+
+    const snap = await db.collection("Orders")
+        .where("uid", "==", user.uid)
+        .where("gameName", "==", selectedGame)
+        .get();
+
+    if (!snap.empty) {
+        document.getElementById("buyBtn").style.display = "none";
+        document.getElementById("owned").style.display = "block";
+    }
+});
+</script>
+
+</body>
+</html>

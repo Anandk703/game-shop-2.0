@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Order Game</title>
+
+<style>
+:root{
+    --bg:#07121a; --card:#0f2230; --muted:rgba(255,255,255,0.75);
+    --accent1: #00c6ff; --accent2:#0072ff;
+}
+body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(180deg, #03131a 0%, #071827 100%);
+    font-family: Inter, system-ui;
+    color:#fff;
+    padding:24px;
+}
+.wrap{
+    width:100%; max-width:960px; display:grid; grid-template-columns:420px 1fr; gap:24px;
+}
+.card{
+    background: rgba(255,255,255,0.03);
+    border-radius:14px; padding:50px;
+    box-shadow:0 8px 40px rgba(0,0,0,0.6);
+}
+.cover img{
+    width:100%; height:400px; object-fit:cover; border-radius:12px;
+}
+input, textarea{
+    width:100%; padding:12px; margin-top:6px;
+    border-radius:10px; border:none;
+    background:rgba(255,255,255,0.05); color:#fff;
+}
+.btn{
+    width:100%; margin-top:16px; padding:14px;
+    border-radius:12px; border:none; cursor:pointer;
+    background: linear-gradient(90deg,var(--accent1),var(--accent2));
+    font-weight:700; font-size:16px; color:#022;
+}
+.cancel-btn{
+    background:#444 !important;
+    color:white !important;
+}
+</style>
+</head>
+
+<body>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script> emailjs.init("4RLqnakulkf-YlhV1"); </script>
+
+<div class="wrap">
+
+    <!-- LEFT SIDE -->
+    <div class="card left">
+        <div class="cover">
+            <img id="gameImg" src="" alt="game cover">
+        </div>
+        <h1 id="gameTitle">Game Title</h1>
+        <div style="margin-top:10px;font-weight:bold;">
+            <span id="gamePrice"></span>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="card">
+        <form id="orderForm" onsubmit="event.preventDefault(); startPayment();">
+
+            <label>Full name</label>
+            <input id="name" type="text" required>
+
+            <label>Email</label>
+            <input id="email" type="email" required>
+
+            <label>Phone</label>
+            <input id="phone" type="tel" required>
+
+            <label>Address</label>
+            <textarea id="address" required></textarea>
+
+            <label>Game</label>
+            <input id="gameName" type="text" disabled>
+
+            <label>Price (₹)</label>
+            <input id="price" type="text" disabled>
+
+            <button class="btn" type="submit">Pay Now</button>
+            <button type="button" class="btn cancel-btn" onclick="cancelOrder()">Cancel</button>
+        </form>
+    </div>
+
+</div>
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<script>
+// ------------------- Firebase Init -------------------
+firebase.initializeApp({
+    apiKey: "AIzaSyAVfjSI0ijBDRu_lh353bfbvyr6T78L7w0",
+    authDomain: "game-shop-66086.firebaseapp.com",
+    projectId: "game-shop-66086",
+    storageBucket: "game-shop-66086.firebasestorage.app",
+    messagingSenderId: "478054039120",
+    appId: "1:478054039120:web:766f307b3e75812d0c9b55"
+});
+
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+function cancelOrder(){
+    window.history.back();
+}
+
+// ------------------- GAME LIST -------------------
+const GAMES = {
+    "Grand Theft Auto 5": { price:999, img:"image and mov/GTAV.jpg" },
+    "Red Dead Redemption 2": { price:1099, img:"image and mov/rdr2o.jpg" },
+    "Resident Evil 4 Remake": { price:1499, img:"image and mov/re4o.jpg" },
+    "Black Myth Wukong": { price:2499, img:"image and mov/bl.jpeg" },
+    "God Of War Ragnarok": { price:1499, img:"image and mov/godbig.jpg" },
+    "Last Of Us 2": { price:1299, img:"image and mov/lasto.jpeg" },
+    "Hollow Knight: Silksong": { price:499, img:"image and mov/silko.jpg" },
+    "Ghost of Yotei": { price:1099, img:"image and mov/ghost.jpg" },
+    "Assassin’s Creed Mirage": { price:1399, img:"image and mov/asso.jpg" },
+    "Uncharted 4: A Thief’s End": { price:1099, img:"image and mov/unc4.jpg" },
+    "Marvel’s Spider-Man 2": { price:1899, img:"image and mov/spo.jpg" },
+    "Silent Hill 2": { price:1799, img:"image and mov/sho.jpeg" },
+    "Sekiro: Shadows Die Twice": { price:799, img:"image and mov/sko.jpeg" }
+};
+
+// ------------------- USER LOGIN CHECK -------------------
+auth.onAuthStateChanged(user=>{
+    if(user){
+        document.getElementById("email").value = user.email;
+        document.getElementById("email").readOnly = true;
+    } else {
+        window.location.href = "../login.html";
+    }
+});
+
+// ------------------- LOAD GAME -------------------
+const qs = new URLSearchParams(location.search);
+const selectedGame = qs.get("game");
+const g = GAMES[selectedGame];
+
+document.getElementById("gameTitle").innerText = selectedGame;
+document.getElementById("gameImg").src = g.img;
+document.getElementById("gamePrice").innerText = "₹" + g.price;
+document.getElementById("gameName").value = selectedGame;
+document.getElementById("price").value = g.price;
+
+// ------------------- PAYMENT -------------------
+const RAZORPAY_KEY = "rzp_test_RhuqFP0uq2r2cN";
+
+function startPayment(){
+
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let address = document.getElementById("address").value.trim();
+
+    let user = auth.currentUser;
+
+    let options = {
+        key: RAZORPAY_KEY,
+        amount: g.price * 100,
+        currency: "INR",
+        name: "Game Store",
+        description: selectedGame + " Order",
+
+        handler: function (resp){
+
+            db.collection("Orders").add({
+                uid: user.uid,
+                name: name,
+                email: email,
+                phone: phone,
+                address: address,
+                gameName: selectedGame,
+                price: g.price,
+                image: g.img, // SAVES IMAGE
+                paymentId: resp.razorpay_payment_id,
+                time: firebase.firestore.Timestamp.now()
+            })
+            .then(()=>{
+                alert("Order completed!");
+                window.location.href = "../libary.html";
+            });
+        }
+    };
+
+    let pay = new Razorpay(options);
+    pay.open();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Game Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        background: #0b1a2b;
+        margin: 0;
+        font-family: Arial;
+        color: white;
+    }
+
+    /* HEADER */
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 40px;
+        background: #0e2236;
+    }
+
+    /* SEARCH BOX */
+    .search-box {
+        position: relative;
+        width: 260px;
+    }
+
+    .search-box input {
+        padding: 10px;
+        width: 100%;
+        border-radius: 5px;
+        border: none;
+        outline: none;
+    }
+
+    /* SEARCH DROPDOWN */
+    .search-dropdown {
+        position: absolute;
+        top: 42px;
+        width: 100%;
+        background: #ffffff;
+        color: black;
+        max-height: 200px;
+        overflow-y: auto;
+        border-radius: 5px;
+        box-shadow: 0px 3px 8px rgba(0,0,0,0.3);
+        display: none;
+        z-index: 999;
+    }
+
+    .search-item {
+        padding: 10px;
+        cursor: pointer;
+    }
+
+    .search-item:hover {
+        background: #e3e6ea;
+    }
+
+    /* ================== NEW ANIMATED SLIDER ================== */
+    .slider-container {
+        width: 90%;
+        margin: 25px auto;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .slider {
+        display: flex;
+        transition: transform 1s ease-in-out;
+    }
+
+    .slide {
+        min-width: 100%;
+        position: relative;
+        opacity: 0;
+        transform: scale(0.93) translateX(60px);
+        transition:
+            opacity 1s ease,
+            transform 1s ease;
+    }
+
+    .slide.active {
+        opacity: 1;
+        transform: scale(1) translateX(0px);
+    }
+
+    .slide img {
+        width: 100%;
+        border-radius: 10px;
+    }
+
+    /* Title animation */
+    .slide-title {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        background: rgba(0,0,0,0.6);
+        padding: 15px 25px;
+        border-radius: 8px;
+        font-size: 28px;
+        font-weight: bold;
+        transform: translateY(40px);
+        opacity: 0;
+        transition: 0.7s ease-out;
+    }
+
+    .slide.active .slide-title {
+        transform: translateY(0px);
+        opacity: 1;
+    }
+
+    /* Arrows */
+    .arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.4);
+        padding: 15px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 30px;
+        user-select: none;
+        transition: 0.3s;
+    }
+
+    .arrow:hover {
+        background: rgba(0,0,0,0.7);
+        transform: translateY(-50%) scale(1.15);
+    }
+
+    #prev { left: -10px; }
+    #next { right: -10px; }
+
+    /* Dots */
+    .dots {
+        text-align: center;
+        margin-top: 14px;
+    }
+
+    .dot {
+        height: 12px;
+        width: 12px;
+        background: #888;
+        border-radius: 50%;
+        display: inline-block;
+        margin: 5px;
+        cursor: pointer;
+    }
+
+    .active-dot {
+        background: white;
+    }
+
+    /* GAME GRID */
+    .game-container {
+        width: 90%;
+        margin: auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+    }
+
+    .game-card {
+        background: #112a44;
+        padding: 15px;
+        border-radius: 10px;
+        transition: 0.3s;
+        text-align: center;
+    }
+
+    .game-card:hover {
+        transform: scale(1.05);
+        background: #13304c;
+    }
+
+    .game-card img {
+        width: 100%;
+        border-radius: 8px;
+    }
+
+    .btn {
+        margin-top: 8px;
+        display: inline-block;
+        padding: 10px;
+        background: #1a73e8;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+    .game-card-vertical {
+        background: #112a44;
+        padding: 20px;
+        border-radius: 12px;
+        transition: 0.3s;
+        text-align: center;
+        grid-column: span 2;
+    }
+
+    .game-card-vertical img {
+        width: 100%;
+        height: 350px;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+    .game-card-vertical:hover {
+        transform: scale(1.03);
+        background: #153758;
+    }
+a {
+    padding: 10px 15px;
+    background: #1a73e8;
+    border: none;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+<header style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:#0e2236;
+">
+
+    <!-- LEFT: HOME / GAME STORE -->
+    <h1 style="margin:0; font-size:28px;">Game Store</h1>
+
+    <!-- RIGHT: LIBRARY + LOGOUT -->
+    <div style="display:flex; gap:20px;">
+
+        <a href="libary.html" 
+           style="padding:10px 20px; background:#1a73e8; border-radius:8px; color:white; text-decoration:none; font-weight:bold;">
+           Library
+        </a>
+
+        <a id="authLink"
+           href="login.html"
+           style="padding:10px 20px; background:#1a73e8; border-radius:8px; color:white; text-decoration:none; font-weight:bold;">
+           Login/Signup
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- ================= SLIDER ==================== -->
+<div class="slider-container">
+    <div class="slider" id="slider">
+        
+    <div class="slide" data-game="GTA 5">
+    <img src="images/gta5.jpg">
+    <div class="slide-title">GTA 5</div>
+</div>
+
+<div class="slide" data-game="Black Myth Wukong">
+    <img src="images/bw.jpg">
+    <div class="slide-title">Black Myth Wukong</div>
+</div>
+
+<div class="slide" data-game="God of War">
+    <img src="images/gow.jpg">
+    <div class="slide-title">God of War</div>
+</div>
+
+    </div>
+
+    <div id="prev" class="arrow">&#10094;</div>
+    <div id="next" class="arrow">&#10095;</div>
+
+    <div class="dots">
+        <span class="dot active-dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+</div>
+<hr>
+<br>
+<center>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search games...">
+        <div id="dropdown" class="search-dropdown"></div>
+    </div>
+</center>
+
+<!-- ================= GAMES GRID ==================== -->
+<div class="game-container" id="gameList"></div>
+
+<script>
+/* GAME LIST */
+const games = [
+    { title: "Red Dead Redemption 2", image: "images/rdr 2.jpg" },
+    { title: "Resident Evil 4 Remake", image: "images/re4.jpg" },
+    { title: "Last Of Us II", image: "images/lou.jpg" },
+    { title: "Hollow Knight: Silksong", image: "images/skil.jpeg" },
+    { title: "Ghost Of Yotei", image: "images/ghost.jpg" },
+    { title: "Assassin's Creed Mirage", image: "images/ass.jpg" },
+    { title: "Uncharted 4", image: "images/unc4.jpg" },
+    { title: "Spidermen 2", image: "images/sp.jpg" },
+    { title: "Silent Hill 2", image: "images/sh.jpg" },
+    { title: "Sekiro: Shadows Die Twice", image: "images/sk.jpg" }
+];
+
+const gameList = document.getElementById("gameList");
+
+/* DISPLAY GAMES (first 2 vertical) */
+function displayGames(list) {
+    gameList.innerHTML = "";
+
+    list.forEach((game, index) => {
+        let gameLink = "games/" + game.title.replace(/[^a-zA-Z0-9]/g, "").toLowerCase() + ".html";
+
+        if (index < 2) {
+            gameList.innerHTML += `
+            <div class="game-card-vertical">
+                <img src="${game.image}">
+                <h3>${game.title}</h3>
+                <a class="btn" href="${gameLink}">Buy Now</a>
+            </div>`;
+        } else {
+            gameList.innerHTML += `
+            <div class="game-card">
+                <img src="${game.image}">
+                <h3>${game.title}</h3>
+                <a class="btn" href="${gameLink}">Buy Now</a>
+            </div>`;
+        }
+    });
+}
+
+displayGames(games);
+
+/* SEARCH + DROPDOWN */
+const searchInput = document.getElementById("searchInput");
+const dropdown = document.getElementById("dropdown");
+
+searchInput.addEventListener("keyup", () => {
+    const text = searchInput.value.toLowerCase();
+    dropdown.innerHTML = "";
+
+    if (text === "") {
+        dropdown.style.display = "none";
+        displayGames(games);
+        return;
+    }
+
+    const matched = games.filter(g => g.title.toLowerCase().includes(text));
+
+    matched.forEach(g => {
+        const item = document.createElement("div");
+        item.classList.add("search-item");
+        item.innerText = g.title;
+        item.onclick = () => {
+            searchInput.value = g.title;
+            dropdown.style.display = "none";
+            displayGames(matched);
+        };
+        dropdown.appendChild(item);
+    });
+
+    dropdown.style.display = matched.length ? "block" : "none";
+    displayGames(matched);
+});
+
+/* =============== NEW ANIMATED SLIDER JS =============== */
+const slider = document.getElementById("slider");
+const slides = document.querySelectorAll(".slide");
+const dots = document.querySelectorAll(".dot");
+
+let index = 0;
+
+function showSlide(i) {
+    slides.forEach(s => s.classList.remove("active"));
+    dots.forEach(d => d.classList.remove("active-dot"));
+
+    slides[i].classList.add("active");
+    dots[i].classList.add("active-dot");
+
+    slider.style.transform = `translateX(${-i * 100}%)`;
+    index = i;
+}
+
+document.getElementById("next").onclick = () => {
+    index = (index + 1) % slides.length;
+    showSlide(index);
+};
+
+document.getElementById("prev").onclick = () => {
+    index = (index - 1 + slides.length) % slides.length;
+    showSlide(index);
+};
+
+dots.forEach((dot, i) => {
+    dot.onclick = () => showSlide(i);
+});
+
+setInterval(() => {
+    index = (index + 1) % slides.length;
+    showSlide(index);
+}, 4500);
+
+showSlide(0);
+
+</script>
+ <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } 
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAVfjSI0ijBDRu_lh353bfbvyr6T78L7w0",
+  authDomain: "game-shop-66086.firebaseapp.com",
+  projectId: "game-shop-66086",
+  storageBucket: "game-shop-66086.firebasestorage.app",
+  messagingSenderId: "478054039120",
+  appId: "1:478054039120:web:766f307b3e75812d0c9b55",
+  measurementId: "G-QR0SL0PRD7"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let CURRENT_USER = null;
+
+/* Detect login status */
+onAuthStateChanged(auth, (user) => {
+    CURRENT_USER = user;
+
+    const link = document.getElementById("authLink");
+
+    if (user) {
+        link.textContent = "Logout";
+        link.href = "#";
+        link.onclick = () => {
+            signOut(auth).then(() => {
+                alert("Logged out!");
+                window.location.reload();
+            });
+        };
+    } else {
+        link.textContent = "login/signup";
+        link.href = "login.html";
+        link.onclick = null;
+    }
+});
+
+/* SLIDER CLICK → GO TO GAME PAGE */
+document.querySelectorAll(".slide").forEach(slide => {
+
+    slide.addEventListener("click", () => {
+        const game = slide.getAttribute("data-game");
+
+        // Convert name to .html page (same format you used)
+        const gamePage = "games/" + game.replace(/[^a-zA-Z0-9]/g, "").toLowerCase() + ".html";
+
+        if (!CURRENT_USER) {
+            alert("Please login before viewing game page!");
+            window.location.href = "login.html";
+            return;
+        }
+
+        window.location.href = gamePage;
+    });
+
+});
+/* LOGIN REQUIRED BEFORE BUY */
+document.addEventListener("click", function (e) {
+
+    // Buy button clicked
+    if (e.target.classList.contains("btn")) {  
+        e.preventDefault();
+
+        // user NOT logged in
+        if (!CURRENT_USER) {
+            alert("Please login before buying!");
+            window.location.href = "login.html";
+            return;
+        }
+
+        // user logged in → open the game page
+        const gameLink = e.target.getAttribute("href");
+        window.location.href = gameLink;
+    }
+});
+// CHANGE LOGIN BUTTON TO LOGOUT IF USER IS LOGGED IN
+onAuthStateChanged(auth, (user) => {
+    const link = document.getElementById("authLink");
+
+    if (user) {
+        link.textContent = "Logout";
+        link.href = "#"; // prevent navigation
+        link.onclick = () => {
+            signOut(auth).then(() => {
+                alert("Logged out!");
+                window.location.reload();
+            });
+        };
+    } else {
+        link.textContent = "login/signup";
+        link.href = "login.html";
+        link.onclick = null;
+    }
+});
+</script>
+
+
+</body>
+</html>
